@@ -1,0 +1,327 @@
+package main;
+
+import java.awt.EventQueue;
+import java.awt.Font;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import java.awt.BorderLayout;
+import java.awt.GridLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.SwingConstants;
+import javax.swing.BorderFactory;
+
+public class ventana1 {
+
+	
+	
+	
+	
+    private JFrame frame;
+
+    
+    
+    
+    
+    private static final Color COLOR_FONDO     = new Color(30, 30, 46);
+    private static final Color COLOR_PANEL     = new Color(49, 50, 68);
+    private static final Color COLOR_BOTON     = new Color(69, 71, 90);
+    private static final Color COLOR_BOTON_HOV = new Color(88, 91, 112);
+    private static final Color COLOR_ACENTO    = new Color(137, 180, 250);
+    
+    
+    
+    private static final Color COLOR_TEXTO     = new Color(205, 214, 244);
+    private static final Color COLOR_REINICIAR = new Color(243, 139, 168);
+
+    private BotonGato[] botones = new BotonGato[9];
+    private String[] tablero   = new String[9];
+    private boolean turnoX     = true;
+    
+    
+    private int puntosX        = 0;
+    private int puntosO        = 0;
+
+    private JLabel lblX;
+    private JLabel lblO;
+
+    class BotonGato extends JButton {
+    	
+    	
+    	
+        private int posicion;
+        private String estado;
+
+        public BotonGato(int posicion) {
+            this.posicion = posicion;
+            this.estado   = "";
+        }
+
+        public int getPosicion() { return posicion; }
+        
+        
+        
+        public String getEstado() { return estado; }
+        public void setEstado(String estado) { this.estado = estado; }
+
+        public boolean estaVacio() {
+            return estado.equals("");
+        }
+    }
+
+    
+    
+    
+    public static void main(String[] args) {
+        EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                try {
+                    ventana1 window = new ventana1();
+                    window.frame.setVisible(true);
+                    
+                    
+                    
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+    }
+
+    public ventana1() {
+        initialize();
+    }
+
+    
+    
+    
+    
+    
+    
+    
+    private void inicializarTablero() {
+        for (int i = 0; i < 9; i++) {
+            tablero[i] = "";
+        }
+    }
+
+    private String verificarGanador() {
+
+        int[][] combinaciones = {
+            {0,1,2}, {3,4,5}, {6,7,8},
+            {0,3,6}, {1,4,7}, {2,5,8},
+            {0,4,8}, {2,4,6}
+        };
+
+        for (int[] combo : combinaciones) {
+            String a = tablero[combo[0]];
+            String b = tablero[combo[1]];
+            String c = tablero[combo[2]];
+
+            if (!a.equals("") && a.equals(b) && b.equals(c)) {
+                return a;
+            }
+        }
+        return null;
+    }
+
+    
+    
+    
+    
+    
+    
+    private boolean esEmpate() {
+        for (String celda : tablero) {
+            if (celda.equals("")) return false;
+        }
+        return true;
+    }
+
+    
+    
+    
+    
+    private void reiniciarJuego() {
+        inicializarTablero();
+        turnoX = true;
+
+        for (BotonGato btn : botones) {
+            btn.setText("");
+            btn.setEstado("");
+            btn.setEnabled(true);
+            btn.setForeground(COLOR_TEXTO);
+        }
+    }
+
+    private void initialize() {
+        inicializarTablero();
+        
+        
+        
+        
+        
+        
+
+        frame = new JFrame("Tic Tac Toe");
+        frame.setBounds(100, 100, 450, 471);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.getContentPane().setBackground(COLOR_FONDO);
+
+        JPanel panel = new JPanel();
+        panel.setBackground(COLOR_FONDO);
+        panel.setBorder(BorderFactory.createEmptyBorder(8, 0, 10, 0));
+        frame.getContentPane().add(panel, BorderLayout.SOUTH);
+
+        JButton btnReiniciar = new JButton("⟳  Reiniciar");
+        btnReiniciar.setFont(new Font("SansSerif", Font.BOLD, 13));
+        btnReiniciar.setBackground(COLOR_REINICIAR);
+        btnReiniciar.setForeground(COLOR_FONDO);
+        btnReiniciar.setFocusPainted(false);
+        btnReiniciar.setBorder(BorderFactory.createEmptyBorder(8, 22, 8, 22));
+        btnReiniciar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnReiniciar.addActionListener(e -> reiniciarJuego());
+        panel.add(btnReiniciar);
+
+        
+        
+        
+        
+        
+        JPanel panel_1 = new JPanel();
+        panel_1.setBackground(COLOR_FONDO);
+        frame.getContentPane().add(panel_1, BorderLayout.NORTH);
+        panel_1.setLayout(new BorderLayout(0, 0));
+
+        JPanel panel_3 = new JPanel();
+        panel_3.setBackground(COLOR_PANEL);
+        panel_3.setBorder(BorderFactory.createEmptyBorder(6, 0, 6, 0));
+        panel_1.add(panel_3, BorderLayout.NORTH);
+
+        JLabel lblTiempo = new JLabel("0:00");
+        lblTiempo.setFont(new Font("Monospaced", Font.BOLD, 16));
+        lblTiempo.setForeground(COLOR_ACENTO);
+        panel_3.add(lblTiempo);
+        
+        
+        
+        
+
+        JPanel panel_4 = new JPanel();
+        panel_4.setBackground(COLOR_FONDO);
+        panel_4.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        panel_1.add(panel_4, BorderLayout.CENTER);
+        panel_4.setLayout(new GridLayout(1, 2, 0, 50));
+
+        lblX = new JLabel("X : 0");
+        lblX.setFont(new Font("SansSerif", Font.BOLD, 18));
+        lblX.setForeground(new Color(137, 220, 235));
+        lblX.setHorizontalAlignment(SwingConstants.CENTER);
+        panel_4.add(lblX);
+
+        lblO = new JLabel("O : 0");
+        lblO.setFont(new Font("SansSerif", Font.BOLD, 18));
+        lblO.setForeground(new Color(250, 179, 135));
+        lblO.setHorizontalAlignment(SwingConstants.CENTER);
+        panel_4.add(lblO);
+
+        
+        
+        
+        JPanel panel_2 = new JPanel();
+        panel_2.setBackground(COLOR_FONDO);
+        panel_2.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+        frame.getContentPane().add(panel_2, BorderLayout.CENTER);
+        panel_2.setLayout(new GridLayout(3, 3, 6, 6));
+
+        
+        
+        
+        
+        for (int i = 0; i < 9; i++) {
+            BotonGato btn = new BotonGato(i);
+            btn.setFont(new Font("SansSerif", Font.BOLD, 28));
+            btn.setBackground(COLOR_BOTON);
+            btn.setForeground(COLOR_TEXTO);
+            btn.setFocusPainted(false);
+            btn.setBorder(BorderFactory.createLineBorder(COLOR_BOTON_HOV, 1));
+            btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+
+            
+            
+            
+            
+            btn.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    BotonGato botonPresionado = (BotonGato) e.getSource();
+
+                    if (!botonPresionado.estaVacio()) return;
+
+                    String simbolo = turnoX ? "X" : "O";
+                    Color colorSimbolo = turnoX
+                        ? new Color(137, 220, 235)
+                        : new Color(250, 179, 135);
+                    
+                    
+                    
+                    
+                    
+
+                    botonPresionado.setText(simbolo);
+                    botonPresionado.setEstado(simbolo);
+                    botonPresionado.setForeground(colorSimbolo);
+                    botonPresionado.setEnabled(false);
+
+                    tablero[botonPresionado.getPosicion()] = simbolo;
+
+                    String ganador = verificarGanador();
+
+                    
+                    
+                    
+                    if (ganador != null) {
+                        if (ganador.equals("X")) {
+                            puntosX++;
+                            lblX.setText("X : " + puntosX);
+                        } else {
+                            puntosO++;
+                            lblO.setText("O : " + puntosO);
+                        }
+
+                        JOptionPane.showMessageDialog(frame,
+                            "El jugador " + ganador + " gano",
+                            "Ganador",
+                            JOptionPane.INFORMATION_MESSAGE);
+
+                        
+                        
+                        
+                        reiniciarJuego();
+                        return;
+                    }
+
+                    if (esEmpate()) {
+                        JOptionPane.showMessageDialog(frame,
+                            "Empate",
+                            "Empate",
+                            JOptionPane.INFORMATION_MESSAGE);
+
+                        reiniciarJuego();
+                        return;
+                    }
+
+                    turnoX = !turnoX;
+                }
+            });
+
+            botones[i] = btn;
+            panel_2.add(btn);
+        }
+    }
+}
